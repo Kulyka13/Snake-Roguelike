@@ -17,6 +17,7 @@ public class ArenaSpawner : MonoBehaviour
     public GameObject bonusApplePrefab;
     public Sprite explosionAppleSprite;
     public Sprite rottenAppleSprite;
+    public Sprite miniRottenAppleSprite;
     public Sprite portalASprite;
     public Sprite portalBSprite;
 
@@ -142,6 +143,7 @@ public class ArenaSpawner : MonoBehaviour
         // 2. Мутагенне яблуко
         if (mutagenFood != null && mutagenFood.isActive && IsWithinPickupRange(headPos, mutagenFood.gridPosition))
         {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayMutagenPickup();
             if (scoreManager != null) scoreManager.AddScore(scoreManager.mutagenPoints, _effects);
             mutagenFood.Consume(snake);
         }
@@ -167,6 +169,8 @@ public class ArenaSpawner : MonoBehaviour
 
                 if (wasRotten)
                 {
+                    if (AudioManager.Instance != null) AudioManager.Instance.PlayEatRottenApple();
+
                     // Якщо є "Яблучний вибух" і це велике гниле яблуко — розкидаємо 3 малі гнилі копії
                     if (shouldExplode && _effects != null && _effects.hasAppleExplosion)
                     {
@@ -191,6 +195,7 @@ public class ArenaSpawner : MonoBehaviour
                 }
                 else
                 {
+                    if (AudioManager.Instance != null) AudioManager.Instance.PlayEatMiniApple();
                     snake.AddSegment();
                     if (scoreManager != null) scoreManager.AddScore(scoreManager.miniApplePoints, _effects);
                 }
@@ -202,6 +207,8 @@ public class ArenaSpawner : MonoBehaviour
 
     private void EatRegularFood(SnakeMovement snake)
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayEatApple();
+
         Vector2Int eatenPos = food.gridPosition;
 
         int baseGrowth = (_effects != null && _effects.hasCoolStyle) ? 2 : 1;
@@ -233,6 +240,7 @@ public class ArenaSpawner : MonoBehaviour
         {
             occupied = GetAllOccupiedPositions(snake);
             mutagenFood.Spawn(occupied);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayMutagenSpawn();
         }
     }
 
@@ -290,7 +298,9 @@ public class ArenaSpawner : MonoBehaviour
         }
 
         int spawnCount = Mathf.Min(count, candidates.Count);
-        Sprite targetSprite = spawnRotten ? rottenAppleSprite : explosionAppleSprite;
+        Sprite targetSprite = spawnRotten
+            ? (miniRottenAppleSprite != null ? miniRottenAppleSprite : rottenAppleSprite)
+            : explosionAppleSprite;
         float duration = spawnRotten ? _effects.rottenAppleDuration : _effects.explosionAppleDuration;
 
         for (int i = 0; i < spawnCount; i++)
@@ -396,6 +406,7 @@ public class ArenaSpawner : MonoBehaviour
             food.Respawn(initialSnakePositions);
         }
     }
+
     public Vector2Int WrapPosition(Vector2Int pos)
     {
         if (pos.x > arenaMaxBounds.x) pos.x = arenaMinBounds.x;

@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro; // Якщо використовуєш звичайний Text замість TextMeshPro, заміни TMP_Text на Text
+using TMPro; 
 
 public class ModifierSelectionUI : MonoBehaviour
 {
     [Header("UI Елементи")]
-    public GameObject selectionPanel; // Панель на весь екран, яка ховається/показується
-    public Button[] choiceButtons;    // Масив із 3 кнопок
-    public TMP_Text[] titleTexts;     // Назви на кнопках (3 шт.)
-    public TMP_Text[] descTexts;      // Описи на кнопках (3 шт.)
+    public GameObject selectionPanel; 
+    public Button[] choiceButtons;    
+    public Image[] iconImages;        
+    public TMP_Text[] titleTexts;    
+    public TMP_Text[] descTexts;      
 
     public ScoreManager scoreManager;
     private SnakeMovement _targetSnake;
@@ -41,7 +42,6 @@ public class ModifierSelectionUI : MonoBehaviour
         _targetSnake = snake;
         _currentChoices.Clear();
 
-        // Відбираємо лише ті модифікатори, які зараз дозволено пропонувати
         List<SnakeModifier> pool = new List<SnakeModifier>();
         foreach (var mod in allModifiers)
         {
@@ -71,6 +71,12 @@ public class ModifierSelectionUI : MonoBehaviour
             {
                 choiceButtons[i].gameObject.SetActive(true);
 
+                if (i < iconImages.Length && iconImages[i] != null)
+                {
+                    iconImages[i].sprite = _currentChoices[i].icon;
+                    iconImages[i].enabled = _currentChoices[i].icon != null;
+                }
+
                 if (i < titleTexts.Length && titleTexts[i] != null)
                     titleTexts[i].text = _currentChoices[i].modifierName;
 
@@ -99,7 +105,6 @@ public class ModifierSelectionUI : MonoBehaviour
             _currentChoices[index].Apply(_targetSnake);
         }
 
-        // Ховаємо вікно та знімаємо паузу
         selectionPanel.SetActive(false);
         Time.timeScale = 1f;
     }

@@ -17,6 +17,7 @@ public class ScoreManager : MonoBehaviour
 
     public int CurrentScore { get; private set; }
     public int HighScore { get; private set; }
+    public GameObject effectsHudContainer;
 
     private const string HighScoreKey = "SnakeRoguelike_HighScore";
     private bool _isNewRecordInRun = false;
@@ -61,7 +62,7 @@ public class ScoreManager : MonoBehaviour
         if (gameOverSummaryText != null)
         {
             string recordNote = _isNewRecordInRun ? "\n<color=#FFD700>НОВИЙ РЕКОРД!</color>" : "";
-            gameOverSummaryText.text = $"Рахунок: {CurrentScore}\nРекорд: {HighScore}{recordNote}\n\nНатисни [R] для рестарту";
+            gameOverSummaryText.text = $"Рахунок: {CurrentScore}\nРекорд: {HighScore}{recordNote}";
         }
     }
 
@@ -78,11 +79,12 @@ public class ScoreManager : MonoBehaviour
     {
         if (scoreText != null) scoreText.gameObject.SetActive(visible);
         if (highScoreText != null) highScoreText.gameObject.SetActive(visible);
+        if (effectsHudContainer != null) effectsHudContainer.SetActive(visible);
     }
 
     private void UpdateUI()
     {
-        if (scoreText != null) scoreText.text = $"Score: {CurrentScore}";
-        if (highScoreText != null) highScoreText.text = $"Best: {HighScore}";
+        if (scoreText != null) scoreText.text = $"Рахунок: {CurrentScore}";
+        if (highScoreText != null) highScoreText.text = $"Рекорд: {HighScore}";
     }
 }

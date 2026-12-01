@@ -24,9 +24,13 @@ public enum ModifierType
 public class SnakeModifier : ScriptableObject
 {
     public string modifierName;
+    public Sprite icon;
     [TextArea] public string description;
     public ModifierType type;
     public float value;
+
+    [Header("Звук")]
+    public AudioClip activationSound;
 
     [Header("Правила випадання")]
     public bool isUnique = false;
@@ -133,6 +137,14 @@ public class SnakeModifier : ScriptableObject
                     effects.portalSpawnTimer = 1.5f;
                 }
                 break;
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            if (activationSound != null)
+                AudioManager.Instance.PlaySFX(activationSound);
+            else
+                AudioManager.Instance.PlayClick();
         }
 
         Debug.Log($"Активовано мутацію: {modifierName}");

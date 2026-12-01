@@ -15,6 +15,7 @@ public class SnakeMovement : MonoBehaviour
     public ScoreManager scoreManager;
 
     public int SegmentCount => _body != null ? _body.SegmentCount : 0;
+    public bool IsDead => _isDead;
 
     private bool _isDead = false;
     private Vector2Int _gridPosition;
@@ -49,14 +50,7 @@ public class SnakeMovement : MonoBehaviour
 
     void Update()
     {
-        if (_isDead)
-        {
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-            {
-                RestartGame();
-            }
-            return;
-        }
+        if (_isDead) return;
 
         if (Time.timeScale == 0f) return;
 
@@ -119,6 +113,7 @@ public class SnakeMovement : MonoBehaviour
         if (desiredDir != _inputDirection)
         {
             _inputDirection = desiredDir;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayTurn();
             if (_effects != null) _effects.TriggerBulletTimeTurn();
         }
     }
@@ -196,11 +191,12 @@ public class SnakeMovement : MonoBehaviour
     private void Die()
     {
         _isDead = true;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayGameOver();
         _body.HideAll();
         if (scoreManager != null) scoreManager.ShowGameOver();
     }
 
-    private void RestartGame()
+    public void RestartGame()
     {
         Time.timeScale = 1f;
         stepInterval = _baseStepInterval;

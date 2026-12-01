@@ -20,7 +20,7 @@ public class SnakeEffectsManager : MonoBehaviour
 
     [HideInInspector] public int dashStepsRemaining = 0;
 
-    [Header("Етап 3: Модифікатори поля та стилю")]
+    [Header("Модифікатори поля та стилю")]
     public bool hasAppleExplosion = false;
     public int explosionAppleCount = 3;
     public float explosionAppleDuration = 5f;
@@ -36,6 +36,13 @@ public class SnakeEffectsManager : MonoBehaviour
     public float portalSpawnInterval = 9f;
     public float portalDuration = 10f;
     [HideInInspector] public float portalSpawnTimer = 0f;
+
+    [Header("Магнетто")]
+    public Sprite magnetHeadSprite;
+    public Vector3 magnetHeadOffset = Vector3.zero; 
+    public bool rotateMagnetWithHead = true;        
+
+    private GameObject _magnetVisual;
 
     [Header("Налаштування балансу")]
     public int magnetRadius = 2;
@@ -82,12 +89,50 @@ public class SnakeEffectsManager : MonoBehaviour
         {
             _currentBulletSpeedFactor = Mathf.MoveTowards(_currentBulletSpeedFactor, 1f, bulletTimeRecoverySpeed * dt);
         }
-    }
+        if (_magnetVisual != null)
+        {
+            bool isMagnetActive = magnetTime > 0f;
+            if (_magnetVisual.activeSelf != isMagnetActive)
+                _magnetVisual.SetActive(isMagnetActive);
 
+            if (isMagnetActive)
+            {
+                _magnetVisual.transform.localPosition = magnetHeadOffset;
+                if (!rotateMagnetWithHead)
+                    _magnetVisual.transform.rotation = Quaternion.identity;
+            }
+        }
+    }
+    private void Start()
+    {
+        if (magnetHeadSprite != null)
+        {
+            _magnetVisual = new GameObject("MagnetHeadOverlay");
+            _magnetVisual.transform.SetParent(transform, false);
+            _magnetVisual.transform.localPosition = magnetHeadOffset;
+
+            var overlaySr = _magnetVisual.AddComponent<SpriteRenderer>();
+            overlaySr.sprite = magnetHeadSprite;
+
+            var headSr = GetComponent<SpriteRenderer>();
+            if (headSr != null)
+            {
+                overlaySr.sortingLayerID = headSr.sortingLayerID;
+                overlaySr.sortingOrder = headSr.sortingOrder + 1;
+            }
+            else
+            {
+                overlaySr.sortingOrder = 10;
+            }
+
+            _magnetVisual.SetActive(false);
+        }
+    }
     public void StartDash()
     {
         dashStepsRemaining = dashDistance;
         dashCooldownTimer = maxDashCooldown;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayDash();
     }
 
     public void TriggerBulletTimeTurn()
@@ -165,5 +210,7 @@ public class SnakeEffectsManager : MonoBehaviour
         hasCoolStyle = false;
         hasPortalApples = false;
         portalSpawnTimer = 0f;
+        if (_magnetVisual != null)
+            _magnetVisual.SetActive(false);
     }
 }
