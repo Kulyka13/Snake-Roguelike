@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using TMPro; 
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro; 
 
 public class ModifierSelectionUI : MonoBehaviour
 {
@@ -77,11 +77,21 @@ public class ModifierSelectionUI : MonoBehaviour
                     iconImages[i].enabled = _currentChoices[i].icon != null;
                 }
 
+                string id = _currentChoices[i].localizationId;
+
                 if (i < titleTexts.Length && titleTexts[i] != null)
-                    titleTexts[i].text = _currentChoices[i].modifierName;
+                {
+                    titleTexts[i].text = LocalizationManager.Instance != null
+                        ? LocalizationManager.Instance.Get($"mod_{id}_title")
+                        : id;
+                }
 
                 if (i < descTexts.Length && descTexts[i] != null)
-                    descTexts[i].text = _currentChoices[i].description;
+                {
+                    descTexts[i].text = LocalizationManager.Instance != null
+                        ? LocalizationManager.Instance.Get($"mod_{id}_desc")
+                        : "";
+                }
 
                 int choiceIndex = i;
                 choiceButtons[i].onClick.RemoveAllListeners();

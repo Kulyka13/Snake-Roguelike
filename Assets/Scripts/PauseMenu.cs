@@ -6,7 +6,8 @@ public class PauseMenu : MonoBehaviour
 {
     [Header("Панелі та посилання")]
     public GameObject pausePanel;
-    public GameObject modifierSelectionPanel; // панель вибору карток, щоб не накладалися
+    public GameObject modifierSelectionPanel;
+    public SettingsMenu settingsMenu;
     public SnakeMovement snake;
     public ScoreManager scoreManager;
 
@@ -29,6 +30,13 @@ public class PauseMenu : MonoBehaviour
 
         if (!pausePressed) return;
 
+        // Якщо відкриті налаштування — спершу закриваємо їх
+        if (settingsMenu != null && settingsMenu.IsOpen)
+        {
+            settingsMenu.CloseSettings();
+            return;
+        }
+
         if (_isPaused)
         {
             Resume();
@@ -50,6 +58,9 @@ public class PauseMenu : MonoBehaviour
 
     public void Pause()
     {
+        if (!CanPause()) return;
+
+        AudioManager.Instance?.PlayClick();
         _isPaused = true;
         Time.timeScale = 0f;
 
@@ -75,7 +86,7 @@ public class PauseMenu : MonoBehaviour
 
         if (snake != null)
         {
-            snake.RestartGame(); // всередині вже повертає Time.timeScale = 1f та вмикає HUD
+            snake.RestartGame();
         }
         else
         {
@@ -88,7 +99,7 @@ public class PauseMenu : MonoBehaviour
     {
         AudioManager.Instance?.PlayClick();
         _isPaused = false;
-        Time.timeScale = 1f; // обов'язково скидаємо, інакше головне меню завантажиться на паузі
+        Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);
     }
 }

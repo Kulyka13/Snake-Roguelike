@@ -91,7 +91,7 @@ public class ActiveEffectsHUD : MonoBehaviour
             if (active && _dashSlot.label != null)
             {
                 _dashSlot.label.text = effects.dashCooldownTimer > 0f
-                    ? $"{effects.dashCooldownTimer:0.0}с"
+                    ? $"{effects.dashCooldownTimer:0.0}{GetSecUnit()}"
                     : "OK";
             }
         }
@@ -105,7 +105,14 @@ public class ActiveEffectsHUD : MonoBehaviour
         slot.root.SetActive(active);
         if (active && slot.label != null)
         {
-            slot.label.text = $"{timeRemaining:0.0}с";
+            slot.label.text = $"{timeRemaining:0.0}{GetSecUnit()}";
         }
+    }
+
+    private string GetSecUnit()
+    {
+        return LocalizationManager.Instance != null
+            ? LocalizationManager.Instance.Get("sec_short")
+            : "с";
     }
 }

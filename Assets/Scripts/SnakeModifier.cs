@@ -23,17 +23,18 @@ public enum ModifierType
 [CreateAssetMenu(fileName = "NewModifier", menuName = "Snake/Modifier")]
 public class SnakeModifier : ScriptableObject
 {
-    public string modifierName;
+    [Header("Іконка")]
     public Sprite icon;
-    [TextArea] public string description;
+    [Header("Тип")]
     public ModifierType type;
+    [Header("Тривалість")]
     public float value;
-
     [Header("Звук")]
     public AudioClip activationSound;
-
     [Header("Правила випадання")]
     public bool isUnique = false;
+    [Header("Локалізація")]
+    public string localizationId;
 
     public bool CanBeOffered(SnakeMovement snake)
     {
@@ -146,7 +147,5 @@ public class SnakeModifier : ScriptableObject
             else
                 AudioManager.Instance.PlayClick();
         }
-
-        Debug.Log($"Активовано мутацію: {modifierName}");
     }
 }

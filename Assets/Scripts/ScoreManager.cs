@@ -18,16 +18,75 @@ public class ScoreManager : MonoBehaviour
     public int CurrentScore { get; private set; }
     public int HighScore { get; private set; }
     public GameObject effectsHudContainer;
+    public GameObject pauseButton;
+    public PlayfieldFrame playfieldFrame;
 
     private const string HighScoreKey = "SnakeRoguelike_HighScore";
     private bool _isNewRecordInRun = false;
 
-    void Awake()
+    private void Awake()
     {
+        ResolveReferences();
         SetHudVisible(true);
         HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
-        UpdateUI();
+    }
+
+    private void ResolveReferences()
+    {
+        if (playfieldFrame == null)
+        {
+            playfieldFrame = FindFirstObjectByType<PlayfieldFrame>();
+        }
+
+        if (pauseButton == null || effectsHudContainer == null)
+        {
+            Transform searchRoot = null;
+            if (scoreText != null)
+                searchRoot = scoreText.transform.root;
+            else
+            {
+                Canvas canvas = FindFirstObjectByType<Canvas>();
+                if (canvas != null) searchRoot = canvas.transform;
+            }
+
+            if (searchRoot != null)
+            {
+                Transform[] children = searchRoot.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < children.Length; i++)
+                {
+                    if (pauseButton == null && children[i].name == "PauseButton")
+                        pauseButton = children[i].gameObject;
+                    else if (effectsHudContainer == null && children[i].name == "EffectHUD")
+                        effectsHudContainer = children[i].gameObject;
+                }
+            }
+        }
+    }
+
+    private void OnEnable()
+    {
+        SubscribeToLocalization();
+        RefreshLocalizedUI();
+    }
+
+    private void Start()
+    {
+        SubscribeToLocalization();
+        RefreshLocalizedUI();
+    }
+
+    private void OnDisable()
+    {
+        if (LocalizationManager.Instance != null)
+            LocalizationManager.Instance.OnLanguageChanged -= RefreshLocalizedUI;
+    }
+
+    private void SubscribeToLocalization()
+    {
+        if (LocalizationManager.Instance == null) return;
+        LocalizationManager.Instance.OnLanguageChanged -= RefreshLocalizedUI;
+        LocalizationManager.Instance.OnLanguageChanged += RefreshLocalizedUI;
     }
 
     public void AddScore(int basePoints, SnakeEffectsManager effects = null)
@@ -58,12 +117,7 @@ public class ScoreManager : MonoBehaviour
     {
         SetHudVisible(false);
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
-
-        if (gameOverSummaryText != null)
-        {
-            string recordNote = _isNewRecordInRun ? "\n<color=#FFD700>НОВИЙ РЕКОРД!</color>" : "";
-            gameOverSummaryText.text = $"Рахунок: {CurrentScore}\nРекорд: {HighScore}{recordNote}";
-        }
+        UpdateGameOverSummary();
     }
 
     public void ResetRun()
@@ -80,11 +134,45 @@ public class ScoreManager : MonoBehaviour
         if (scoreText != null) scoreText.gameObject.SetActive(visible);
         if (highScoreText != null) highScoreText.gameObject.SetActive(visible);
         if (effectsHudContainer != null) effectsHudContainer.SetActive(visible);
+        if (pauseButton != null) pauseButton.SetActive(visible);
+        if (playfieldFrame != null) playfieldFrame.SetPanelsVisible(visible);
+    }
+
+    private void RefreshLocalizedUI()
+    {
+        UpdateUI();
+        if (gameOverPanel != null && gameOverPanel.activeInHierarchy)
+            UpdateGameOverSummary();
     }
 
     private void UpdateUI()
     {
-        if (scoreText != null) scoreText.text = $"Рахунок: {CurrentScore}";
-        if (highScoreText != null) highScoreText.text = $"Рекорд: {HighScore}";
+        string scoreLabel = LocalizationManager.Instance != null
+            ? LocalizationManager.Instance.Get("score_label")
+            : "Рахунок";
+        string recordLabel = LocalizationManager.Instance != null
+            ? LocalizationManager.Instance.Get("record_label")
+            : "Рекорд";
+
+        if (scoreText != null) scoreText.text = $"{scoreLabel}: {CurrentScore}";
+        if (highScoreText != null) highScoreText.text = $"{recordLabel}: {HighScore}";
+    }
+
+    private void UpdateGameOverSummary()
+    {
+        if (gameOverSummaryText == null) return;
+
+        string scoreLabel = LocalizationManager.Instance != null
+            ? LocalizationManager.Instance.Get("score_label")
+            : "Рахунок";
+        string recordLabel = LocalizationManager.Instance != null
+            ? LocalizationManager.Instance.Get("record_label")
+            : "Рекорд";
+        string newRecordLabel = LocalizationManager.Instance != null
+            ? LocalizationManager.Instance.Get("new_record")
+            : "НОВИЙ РЕКОРД!";
+
+        string recordNote = _isNewRecordInRun ? $"\n<color=#FFD700>{newRecordLabel}</color>" : "";
+        gameOverSummaryText.text = $"{scoreLabel}: {CurrentScore}\n{recordLabel}: {HighScore}{recordNote}";
     }
 }

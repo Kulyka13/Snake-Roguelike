@@ -73,46 +73,60 @@ public class SnakeMovement : MonoBehaviour
     {
         if (Keyboard.current == null) return;
 
-        if (_effects != null && _effects.CanDash &&
-            (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.leftShiftKey.wasPressedThisFrame))
+        if (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.leftShiftKey.wasPressedThisFrame)
         {
-            _effects.StartDash();
-            return;
+            if (RequestDash()) return;
         }
 
         if (_effects != null && _effects.IsDashing) return;
 
-        bool hasSegments = _body.SegmentCount > 0;
-        bool invert = _effects != null && _effects.HasInversion;
-
-        Vector2Int desiredDir = _inputDirection;
-
         if (Keyboard.current.wKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
         {
-            if (!hasSegments || _gridDirection != Vector2Int.down)
-                desiredDir = Vector2Int.up;
+            RequestDirection(Vector2Int.up);
         }
         else if (Keyboard.current.sKey.wasPressedThisFrame || Keyboard.current.downArrowKey.wasPressedThisFrame)
         {
-            if (!hasSegments || _gridDirection != Vector2Int.up)
-                desiredDir = Vector2Int.down;
+            RequestDirection(Vector2Int.down);
         }
         else if (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame)
         {
-            Vector2Int target = invert ? Vector2Int.right : Vector2Int.left;
-            if (!hasSegments || _gridDirection != -target)
-                desiredDir = target;
+            RequestDirection(Vector2Int.left);
         }
         else if (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame)
         {
-            Vector2Int target = invert ? Vector2Int.left : Vector2Int.right;
-            if (!hasSegments || _gridDirection != -target)
-                desiredDir = target;
+            RequestDirection(Vector2Int.right);
+        }
+    }
+
+    public bool RequestDash()
+    {
+        if (_isDead || Time.timeScale == 0f) return false;
+        if (_effects == null || !_effects.CanDash) return false;
+
+        _effects.StartDash();
+        return true;
+    }
+
+    public void RequestDirection(Vector2Int direction)
+    {
+        if (_isDead || Time.timeScale == 0f) return;
+        if (_effects != null && _effects.IsDashing) return;
+        if (direction == Vector2Int.zero) return;
+
+        bool hasSegments = _body != null && _body.SegmentCount > 0;
+        bool invert = _effects != null && _effects.HasInversion;
+
+        Vector2Int target = direction;
+        if (invert && (target == Vector2Int.left || target == Vector2Int.right))
+        {
+            target = -target;
         }
 
-        if (desiredDir != _inputDirection)
+        if (hasSegments && _gridDirection == -target) return;
+
+        if (target != _inputDirection)
         {
-            _inputDirection = desiredDir;
+            _inputDirection = target;
             if (AudioManager.Instance != null) AudioManager.Instance.PlayTurn();
             if (_effects != null) _effects.TriggerBulletTimeTurn();
         }
